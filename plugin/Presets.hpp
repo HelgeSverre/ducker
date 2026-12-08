@@ -457,7 +457,16 @@ inline std::FILE* openFile(const char* const name, const bool write) {
             wide += static_cast<wchar_t>(code);
         }
     }
+    // The Microsoft headers mark _wfopen as deprecated. Its replacement is
+    // not in every MinGW runtime.
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
     return _wfopen(wide.c_str(), write ? L"wb" : L"rb");
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 #else
     return std::fopen(name, write ? "wb" : "rb");
 #endif
